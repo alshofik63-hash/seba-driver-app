@@ -1,2 +1,269 @@
-# seba-driver-app
-Driving Seba Driver Application
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<title>Driving Seba - Driver</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172b40;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#102b46,#087e72);color:white;padding:28px 20px;border-radius:0 0 25px 25px}
+header h1{margin:0;font-size:25px}
+header p{margin:9px 0 0;color:#d7eee9}
+main{max-width:520px;margin:20px auto;padding:0 14px}
+.card{background:white;border-radius:17px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px #102b4610}
+h2{font-size:19px;margin:0 0 16px}
+label{display:block;font-size:14px;font-weight:bold;margin:13px 0 6px}
+input,select{width:100%;padding:13px;border:1px solid #d8e0e9;border-radius:10px;font-size:15px;background:white}
+button{width:100%;padding:14px;border:0;border-radius:11px;background:#087e72;color:white;font-size:16px;font-weight:bold;margin-top:16px}
+button.secondary{background:#102b46}
+button:disabled{opacity:.5}
+.tabs{display:flex;gap:8px;margin-bottom:15px}
+.tabs button{margin:0;flex:1;padding:12px;font-size:14px}
+.tabs button.active{background:#102b46}
+.note{font-size:13px;color:#64748b;line-height:1.6}
+#message{padding:12px;border-radius:10px;margin:12px 0;display:none;line-height:1.5}
+.hidden{display:none}
+.booking{padding:13px;border:1px solid #e2e8f0;border-radius:12px;margin:10px 0}
+footer{text-align:center;color:#64748b;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🚘 Driving Seba</h1>
+<p>ড্রাইভার অ্যাপ্লিকেশন ও ড্রাইভার প্যানেল</p>
+</header>
+
+<main>
+<div id="message"></div>
+
+<div class="card" id="authCard">
+<div class="tabs">
+<button class="active" id="registerTab" onclick="showTab('register')">ড্রাইভার আবেদন</button>
+<button class="secondary" id="loginTab" onclick="showTab('login')">লগইন</button>
+</div>
+
+<div id="registerBox">
+<h2>ড্রাইভার রেজিস্ট্রেশন</h2>
+<form id="registerForm">
+<label>পূর্ণ নাম</label>
+<input id="name" required placeholder="আপনার নাম">
+
+<label>মোবাইল নম্বর</label>
+<input id="phone" required type="tel" placeholder="01XXXXXXXXX">
+
+<label>জাতীয় পরিচয়পত্র নম্বর (NID)</label>
+<input id="nid" required placeholder="NID নম্বর">
+
+<label>গাড়ির ধরন</label>
+<select id="vehicle" required>
+<option value="">গাড়ি নির্বাচন করুন</option>
+<option>প্রাইভেট কার</option>
+<option>পিকআপ</option>
+<option>সিএনজি</option>
+<option>মাইক্রোবাস</option>
+<option>মোটরসাইকেল</option>
+<option>অ্যাম্বুলেন্স</option>
+</select>
+
+<label>গাড়ির নম্বর / প্লেট নম্বর</label>
+<input id="plate" required placeholder="গাড়ির রেজিস্ট্রেশন নম্বর">
+
+<label>ড্রাইভিং লাইসেন্স নম্বর</label>
+<input id="license" required placeholder="লাইসেন্স নম্বর">
+
+<label>কর্মস্থল / সার্ভিস এলাকা</label>
+<input id="area" required placeholder="যেমন: শরীয়তপুর">
+
+<label>ইমেইল</label>
+<input id="regEmail" type="email" required placeholder="আপনার ইমেইল">
+
+<label>পাসওয়ার্ড</label>
+<input id="regPassword" type="password" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষর">
+
+<button type="submit" id="registerButton">আবেদন জমা দিন</button>
+</form>
+<p class="note">আবেদন জমা দেওয়ার পর অ্যাডমিনের অনুমোদন ও পেমেন্ট যাচাইয়ের জন্য অপেক্ষা করুন।</p>
+</div>
+
+<div id="loginBox" class="hidden">
+<h2>ড্রাইভার লগইন</h2>
+<form id="loginForm">
+<label>ইমেইল</label>
+<input id="loginEmail" type="email" required placeholder="আপনার ইমেইল">
+<label>পাসওয়ার্ড</label>
+<input id="loginPassword" type="password" required placeholder="পাসওয়ার্ড">
+<button type="submit">লগইন করুন</button>
+</form>
+</div>
+</div>
+
+<div class="card hidden" id="dashboard">
+<h2>🚘 ড্রাইভার ড্যাশবোর্ড</h2>
+<p id="driverEmail" class="note"></p>
+<p>আপনার বুকিং ও অনুমোদনের তথ্য এখানে দেখা যাবে।</p>
+<button onclick="getLocation()">📍 আমার GPS লোকেশন নিন</button>
+<p id="locationInfo" class="note"></p>
+<h2>আমার বুকিং</h2>
+<div id="bookings">বুকিং লোড হচ্ছে...</div>
+<button class="secondary" onclick="logout()">লগআউট</button>
+</div>
+</main>
+
+<footer>Driving Seba · নিরাপদ যাত্রা, নির্ভরযোগ্য সেবা</footer>
+
+<script>
+// Supabase project configuration
+const SUPABASE_URL = "https://gnyindizcexkuuralnby.supabase.co";
+const SUPABASE_ANON_KEY = "এখানে_SUPABASE_ANON_KEY_বসাতে_হবে";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+function message(text, error=false){
+  const box=document.getElementById("message");
+  box.style.display="block";
+  box.style.background=error?"#fee2e2":"#dcfce7";
+  box.style.color=error?"#991b1b":"#166534";
+  box.textContent=text;
+}
+
+function showTab(tab){
+  document.getElementById("registerBox").classList.toggle("hidden",tab!=="register");
+  document.getElementById("loginBox").classList.toggle("hidden",tab!=="login");
+  document.getElementById("registerTab").classList.toggle("active",tab==="register");
+  document.getElementById("loginTab").classList.toggle("active",tab==="login");
+}
+
+document.getElementById("registerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  if(SUPABASE_ANON_KEY.includes("এখানে_")){
+    message("Supabase Anon Key বসানো হয়নি। আগে সেটি বসাতে হবে।",true);
+    return;
+  }
+
+  const button=document.getElementById("registerButton");
+  button.disabled=true;
+  button.textContent="আবেদন জমা হচ্ছে...";
+
+  try{
+    const email=document.getElementById("regEmail").value.trim();
+    const password=document.getElementById("regPassword").value;
+
+    const {data,error}=await db.auth.signUp({email,password});
+    if(error) throw error;
+
+    const user=data.user;
+    if(!user) throw new Error("অ্যাকাউন্ট তৈরি হয়নি।");
+
+    const {error:appError}=await db.from("driver_applications").insert({
+      user_id:user.id,
+      full_name:document.getElementById("name").value.trim(),
+      phone:document.getElementById("phone").value.trim(),
+      nid_number:document.getElementById("nid").value.trim(),
+      vehicle_type:document.getElementById("vehicle").value,
+      vehicle_number:document.getElementById("plate").value.trim(),
+      driving_license_number:document.getElementById("license").value.trim(),
+      service_area:document.getElementById("area").value.trim(),
+      status:"pending",
+      payment_status:"unpaid"
+    });
+
+    if(appError) throw appError;
+
+    message("আপনার আবেদন জমা হয়েছে। অ্যাডমিন অনুমোদনের জন্য অপেক্ষা করুন।");
+    e.target.reset();
+  }catch(err){
+    message("আবেদন জমা হয়নি: "+err.message,true);
+  }finally{
+    button.disabled=false;
+    button.textContent="আবেদন জমা দিন";
+  }
+});
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{
+    const {error}=await db.auth.signInWithPassword({
+      email:document.getElementById("loginEmail").value.trim(),
+      password:document.getElementById("loginPassword").value
+    });
+    if(error) throw error;
+    await loadDashboard();
+  }catch(err){
+    message("লগইন করা যায়নি: "+err.message,true);
+  }
+});
+
+async function loadDashboard(){
+  const {data:{user}}=await db.auth.getUser();
+  if(!user) return;
+
+  document.getElementById("authCard").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("driverEmail").textContent="লগইন: "+user.email;
+
+  const {data,error}=await db.from("bookings")
+    .select("*")
+    .eq("driver_user_id",user.id)
+    .order("created_at",{ascending:false});
+
+  const box=document.getElementById("bookings");
+  if(error){
+    box.textContent="বুকিং লোড করা যায়নি। ডাটাবেস অনুমতি যাচাই করতে হবে।";
+    return;
+  }
+  box.innerHTML="";
+  if(!data || data.length===0){
+    box.textContent="এখনো কোনো বুকিং দেওয়া হয়নি।";
+    return;
+  }
+  data.forEach(b=>{
+    const item=document.createElement("div");
+    item.className="booking";
+    const title=document.createElement("strong");
+    title.textContent=(b.pickup||"") + " → " + (b.destination||"");
+    const details=document.createElement("p");
+    details.textContent="যাত্রী: "+(b.customer_name||"")+
+      " · ফোন: "+(b.phone||"")+
+      " · অবস্থা: "+(b.status||"");
+    item.append(title,details);
+    box.appendChild(item);
+  });
+}
+
+async function getLocation(){
+  const output=document.getElementById("locationInfo");
+  if(!navigator.geolocation){
+    output.textContent="এই ব্রাউজারে GPS সুবিধা নেই।";
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      output.textContent="অক্ষাংশ: "+pos.coords.latitude+
+        " · দ্রাঘিমাংশ: "+pos.coords.longitude+
+        " · GPS পাওয়া গেছে।";
+    },
+    err=>output.textContent="লোকেশন পাওয়া যায়নি: "+err.message,
+    {enableHighAccuracy:true}
+  );
+}
+
+async function logout(){
+  await db.auth.signOut();
+  location.reload();
+}
+
+db.auth.getSession().then(({data})=>{
+  if(data.session) loadDashboard();
+});
+</script>
+</body>
+</html>
+
