@@ -1,1 +1,340 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#087c50">
+<title>Driving Seba | Driver App</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#087c50;--dark:#075c3d;--light:#eaf8f1;--bg:#f4f8f5;--text:#183329;--muted:#718078;--white:#fff;--border:#e2ebe5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,var(--green),var(--dark));color:white;padding:24px 18px 28px;border-radius:0 0 25px 25px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:21px;font-weight:800}
+.logo small{display:block;font-size:11px;font-weight:500;opacity:.8;margin-top:3px}
+.pill{font-size:11px;background:#ffffff25;padding:7px 11px;border-radius:20px}
+.welcome{margin-top:25px}
+.welcome h1{font-size:25px;margin:0 0 7px}
+.welcome p{font-size:13px;margin:0;opacity:.85}
+main{max-width:650px;margin:auto;padding:16px 15px 95px}
+.card{background:white;border:1px solid var(--border);border-radius:17px;padding:17px;margin-bottom:14px;box-shadow:0 4px 15px #173c2710}
+.card h2{font-size:17px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:-3px}
+.stat{background:white;border:1px solid var(--border);border-radius:15px;padding:15px}
+.stat strong{display:block;font-size:22px;color:var(--green)}
+.stat span{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #dce7df;border-radius:11px;background:#fbfdfb;font:inherit;font-size:14px;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green)}
+button{border:0;border-radius:11px;padding:13px 15px;font-size:14px;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:white;width:100%;margin-top:13px}
+.secondary{background:var(--light);color:var(--dark);width:100%;margin-top:9px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+.status{display:inline-block;background:#fff4d8;color:#8b6411;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700}
+.hidden{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:#718078;font-size:11px;padding:7px 8px;flex:1}
+nav button.active{color:var(--green);background:var(--light)}
+nav b{display:block;font-size:19px;margin-bottom:3px}
+.section{display:none}
+.section.active{display:block}
+.alert{padding:12px;border-radius:11px;background:#fff6df;color:#755515;font-size:12px;line-height:1.6;margin-bottom:13px}
+.success{background:#eaf8f1;color:#075c3d}
+.item{padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.item:last-child{border:0}
+#message{font-size:13px;line-height:1.6;margin-top:10px;white-space:pre-wrap}
+footer{text-align:center;color:#8b9890;font-size:11px;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo">🚘 Driving Seba<small>DRIVER PARTNER APP</small></div>
+    <span class="pill">ড্রাইভার সেবা</span>
+  </div>
+  <div class="welcome">
+    <h1>স্বাগতম, ড্রাইভার ভাই!</h1>
+    <p>আপনার যাত্রা শুরু হোক নিরাপদ ও সহজভাবে।</p>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="section active">
+    <div class="stats">
+      <div class="stat"><strong id="loginState">অতিথি</strong><span>অ্যাকাউন্ট অবস্থা</span></div>
+      <div class="stat"><strong>৳৩০০</strong><span>আবেদন ফি</span></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>ড্রাইভার ড্যাশবোর্ড</h2>
+      <p class="note">আপনার আবেদন, অনুমোদন এবং বরাদ্দ করা বুকিং এখানে দেখতে পারবেন।</p>
+      <div id="homeStatus" class="alert">প্রথমে মোবাইল নম্বর দিয়ে OTP যাচাই করে লগইন করুন।</div>
+      <button class="primary" onclick="showTab('account')">মোবাইল লগইন / OTP</button>
+      <button class="secondary" onclick="showTab('apply')">ড্রাইভার আবেদন ফর্ম</button>
+    </div>
+    <div class="card">
+      <h2>ড্রাইভার সুবিধা</h2>
+      <div class="item">📋 নিজের বরাদ্দ করা বুকিং দেখা</div>
+      <div class="item">🔄 বুকিং স্ট্যাটাস আপডেট</div>
+      <div class="item">📍 GPS লোকেশন</div>
+      <div class="item">🔔 বুকিং ও ডেলিভারি নোটিফিকেশন</div>
+    </div>
+  </section>
+
+  <section id="account" class="section">
+    <div class="card">
+      <h2>মোবাইল OTP লগইন</h2>
+      <div class="alert">বাংলাদেশের নম্বর আন্তর্জাতিক ফরম্যাটে লিখুন। উদাহরণ: +88017XXXXXXXX</div>
+      <label>মোবাইল নম্বর</label>
+      <input id="phone" type="tel" placeholder="+8801XXXXXXXXX">
+      <button class="primary" onclick="sendOTP()">OTP পাঠান</button>
+      <label>SMS-এ পাওয়া OTP</label>
+      <input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="৬ সংখ্যার OTP">
+      <button class="secondary" onclick="verifyOTP()">OTP যাচাই ও লগইন</button>
+      <button class="secondary" onclick="logout()">লগআউট</button>
+      <div id="authMessage"></div>
+      <p class="note">OTP পাঠাতে Supabase Phone Provider এবং SMS Provider সচল থাকতে হবে। বর্তমানে Twilio SMS সেটআপ অসম্পূর্ণ থাকায় OTP পাঠানো নাও যেতে পারে।</p>
+    </div>
+  </section>
+
+  <section id="apply" class="section">
+    <div class="card">
+      <h2>ড্রাইভার আবেদন ফর্ম</h2>
+      <div class="alert">আবেদন ফি: ৩০০ টাকা। অ্যাডমিন অনুমোদন না করা পর্যন্ত বুকিং নেওয়া যাবে না।</div>
+      <label>সম্পূর্ণ নাম</label>
+      <input id="full_name" placeholder="আপনার নাম">
+      <label>মোবাইল নম্বর</label>
+      <input id="app_phone" type="tel" placeholder="+8801XXXXXXXXX">
+      <label>NID নম্বর</label>
+      <input id="nid_number" placeholder="জাতীয় পরিচয়পত্র নম্বর">
+      <label>ড্রাইভিং লাইসেন্স নম্বর</label>
+      <input id="license" placeholder="লাইসেন্স নম্বর">
+      <label>গাড়ির ধরন</label>
+      <select id="vehicle_type">
+        <option value="">নির্বাচন করুন</option>
+        <option>পিকআপ</option><option>প্রাইভেট কার</option>
+        <option>সিএনজি</option><option>মোটরসাইকেল</option>
+        <option>মাইক্রোবাস</option><option>অ্যাম্বুলেন্স</option>
+      </select>
+      <label>গাড়ির নম্বর প্লেট</label>
+      <input id="vehicle_number" placeholder="গাড়ির রেজিস্ট্রেশন নম্বর">
+      <label>সার্ভিস এলাকা</label>
+      <input id="service_area" placeholder="যেমন: শরীয়তপুর সদর">
+      <button class="primary" onclick="submitApplication()">আবেদন জমা দিন</button>
+      <div id="applicationMessage"></div>
+      <p class="note">আবেদন জমা দিতে মোবাইল OTP দিয়ে লগইন করতে হবে। পেমেন্ট যাচাই অ্যাডমিন করবেন।</p>
+    </div>
+  </section>
+
+  <section id="bookings" class="section">
+    <div class="card">
+      <h2>আমার বুকিং</h2>
+      <p class="note">অ্যাডমিন আপনার অ্যাকাউন্টে বুকিং বরাদ্দ করলে এখানে দেখা যাবে।</p>
+      <button class="primary" onclick="loadBookings()">বুকিং রিফ্রেশ করুন</button>
+      <div id="bookingList" class="note" style="margin-top:12px">লগইন করে বুকিং দেখুন।</div>
+    </div>
+  </section>
+
+  <section id="location" class="section">
+    <div class="card">
+      <h2>GPS লাইভ লোকেশন</h2>
+      <p class="note">লোকেশন চালু করলে আপনার ফোনের GPS অবস্থান দেখা যাবে। লোকেশন শেয়ার করতে ফোনে Location Permission দিতে হবে।</p>
+      <button class="primary" onclick="startGPS()">আমার লোকেশন দেখুন</button>
+      <div id="gpsResult" class="item">লোকেশন এখনো চালু করা হয়নি।</div>
+      <p class="note">এই সংস্করণে GPS শুধু আপনার স্ক্রিনে দেখায়। সার্ভারে লাইভ লোকেশন সংরক্ষণ ও কাস্টমারকে ট্র্যাকিং দেখাতে আলাদা নিরাপদ ব্যাকএন্ড সংযোগ প্রয়োজন।</p>
+    </div>
+  </section>
+
+  <section id="profile" class="section">
+    <div class="card">
+      <h2>আমার প্রোফাইল</h2>
+      <div id="profileInfo" class="note">মোবাইল OTP দিয়ে লগইন করলে অ্যাকাউন্টের তথ্য দেখা যাবে।</div>
+      <button class="secondary" onclick="logout()">লগআউট</button>
+    </div>
+  </section>
+  <footer>Driving Seba • Shariatpur Online Booking</footer>
+</main>
+
+<nav>
+  <button class="active" data-tab="home" onclick="showTab('home')"><b>⌂</b>হোম</button>
+  <button data-tab="apply" onclick="showTab('apply')"><b>📝</b>আবেদন</button>
+  <button data-tab="bookings" onclick="showTab('bookings')"><b>🚘</b>বুকিং</button>
+  <button data-tab="location" onclick="showTab('location')"><b>📍</b>লোকেশন</button>
+  <button data-tab="profile" onclick="showTab('profile')"><b>👤</b>প্রোফাইল</button>
+</nav>
+
+<script>
+/* Supabase configuration */
+const SUPABASE_URL = "https://gnyindizcexkuuralnby.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+
+let supabaseClient = null;
+let currentSession = null;
+
+if (window.supabase && SUPABASE_PUBLISHABLE_KEY !== "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE") {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  supabaseClient.auth.getSession().then(({data}) => {
+    currentSession = data.session;
+    refreshAccountUI();
+  });
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    currentSession = session;
+    refreshAccountUI();
+  });
+}
+
+function showTab(id) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+}
+
+function say(id, message, good=false) {
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.className = good ? "alert success" : "alert";
+}
+
+function refreshAccountUI() {
+  const user = currentSession?.user;
+  document.getElementById("loginState").textContent = user ? "লগইন" : "অতিথি";
+  document.getElementById("homeStatus").textContent = user
+    ? "আপনার মোবাইল নম্বর যাচাই হয়েছে। আবেদন ও বুকিং দেখতে পারবেন।"
+    : "প্রথমে মোবাইল নম্বর দিয়ে OTP যাচাই করে লগইন করুন।";
+  document.getElementById("profileInfo").textContent = user
+    ? "লগইন মোবাইল: " + (user.phone || "যাচাই করা হয়েছে")
+    : "এখনো লগইন করা হয়নি।";
+}
+
+function readyClient() {
+  if (!supabaseClient) {
+    alert("Supabase Publishable Key বসানো হয়নি। আগে কনফিগারেশন সম্পূর্ণ করুন।");
+    return false;
+  }
+  return true;
+}
+
+async function sendOTP() {
+  if (!readyClient()) return;
+  const phone = document.getElementById("phone").value.trim();
+  if (!phone.startsWith("+")) return say("authMessage","নম্বর +880 দিয়ে আন্তর্জাতিক ফরম্যাটে লিখুন।");
+  const {error} = await supabaseClient.auth.signInWithOtp({phone});
+  say("authMessage", error ? error.message : "OTP পাঠানোর অনুরোধ করা হয়েছে। SMS এলে কোড লিখুন।", !error);
+}
+
+async function verifyOTP() {
+  if (!readyClient()) return;
+  const phone = document.getElementById("phone").value.trim();
+  const token = document.getElementById("otp").value.trim();
+  const {data,error} = await supabaseClient.auth.verifyOtp({phone,token,type:"sms"});
+  if (error) return say("authMessage",error.message);
+  currentSession = data.session;
+  refreshAccountUI();
+  say("authMessage","মোবাইল OTP যাচাই সফল হয়েছে।",true);
+}
+
+async function logout() {
+  if (!readyClient()) return;
+  const {error} = await supabaseClient.auth.signOut();
+  if (error) return alert(error.message);
+  currentSession = null;
+  refreshAccountUI();
+  say("authMessage","লগআউট হয়েছে।",true);
+}
+
+async function submitApplication() {
+  if (!readyClient()) return;
+  if (!currentSession?.user) return say("applicationMessage","আবেদন জমা দিতে আগে মোবাইল OTP দিয়ে লগইন করুন।");
+  const values = {
+    full_name: document.getElementById("full_name").value.trim(),
+    phone: document.getElementById("app_phone").value.trim(),
+    nid_number: document.getElementById("nid_number").value.trim(),
+    driving_license_number: document.getElementById("license").value.trim(),
+    vehicle_type: document.getElementById("vehicle_type").value,
+    vehicle_number: document.getElementById("vehicle_number").value.trim(),
+    service_area: document.getElementById("service_area").value.trim()
+  };
+  if (Object.values(values).some(v => !v)) return say("applicationMessage","সব ঘর পূরণ করুন।");
+  if (values.phone !== currentSession.user.phone) return say("applicationMessage","আবেদনের মোবাইল নম্বরটি OTP দিয়ে লগইন করা নম্বরের সঙ্গে মিলতে হবে।");
+  const payload = {
+    ...values,
+    user_id: currentSession.user.id,
+    status:"pending",
+    payment_status:"unpaid",
+    fee_amount:300,
+    applicant_type:"self"
+  };
+  const {error} = await supabaseClient.from("driver_applications").insert(payload);
+  if (error) return say("applicationMessage","আবেদন জমা হয়নি: " + error.message);
+  say("applicationMessage","আবেদন সফলভাবে জমা হয়েছে। অ্যাডমিন যাচাই ও অনুমোদনের অপেক্ষায় থাকুন।",true);
+}
+
+async function loadBookings() {
+  if (!readyClient()) return;
+  if (!currentSession?.user) {
+    document.getElementById("bookingList").textContent = "বুকিং দেখতে আগে লগইন করুন।";
+    return;
+  }
+  const {data,error} = await supabaseClient.from("bookings")
+    .select("id,pickup,destination,vehicle_type,travel_date,travel_time,status")
+    .eq("driver_user_id",currentSession.user.id)
+    .order("created_at",{ascending:false});
+  if (error) {
+    document.getElementById("bookingList").textContent = "বুকিং লোড হয়নি: " + error.message;
+    return;
+  }
+  const list = document.getElementById("bookingList");
+  list.innerHTML = "";
+  if (!data?.length) {
+    list.textContent = "এখনো কোনো বুকিং বরাদ্দ হয়নি।";
+    return;
+  }
+  data.forEach(b => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.textContent = `${b.pickup || "শুরু"} → ${b.destination || "গন্তব্য"} | ${b.vehicle_type || ""} | ${b.travel_date || ""} ${b.travel_time || ""} | ${b.status || ""}`;
+    list.appendChild(div);
+    const select = document.createElement("select");
+    ["নতুন","নিশ্চিত","চলমান","সম্পন্ন","বাতিল"].forEach(s => {
+      const o = document.createElement("option");
+      o.value=s;o.textContent=s;o.selected=b.status===s;select.appendChild(o);
+    });
+    const btn = document.createElement("button");
+    btn.className="secondary";btn.textContent="স্ট্যাটাস আপডেট";
+    btn.onclick=()=>updateBookingStatus(b.id,select.value);
+    list.appendChild(select);list.appendChild(btn);
+  });
+}
+
+async function updateBookingStatus(id,status) {
+  if (!readyClient() || !currentSession?.user) return;
+  const {error} = await supabaseClient.from("bookings")
+    .update({status})
+    .eq("id",id)
+    .eq("driver_user_id",currentSession.user.id);
+  if (error) alert("স্ট্যাটাস আপডেট হয়নি: "+error.message);
+  else { alert("স্ট্যাটাস আপডেট হয়েছে।"); loadBookings(); }
+}
+
+function startGPS() {
+  const out = document.getElementById("gpsResult");
+  if (!navigator.geolocation) {
+    out.textContent="এই ব্রাউজারে GPS সুবিধা নেই।";
+    return;
+  }
+  out.textContent="লোকেশন খোঁজা হচ্ছে…";
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      out.textContent = `Latitude: ${pos.coords.latitude}\nLongitude: ${pos.coords.longitude}\nAccuracy: ${Math.round(pos.coords.accuracy)} মিটার`;
+    },
+    err => out.textContent="লোকেশন পাওয়া যায়নি: "+err.message,
+    {enableHighAccuracy:true,timeout:15000,maximumAge:0}
+  );
+}
+refreshAccountUI();
+</script>
+</body>
+</html>
