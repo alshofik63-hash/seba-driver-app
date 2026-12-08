@@ -9,3 +9,5 @@ This repository builds an Android debug APK automatically with GitHub Actions.
 5. Extract the ZIP and install `app-debug.apk` on an Android phone. Allow installation from that source if Android asks.
 
 This is an Android debug APK, not a Play Store-signed release. iPhone cannot install APK files.
+
+Build workflow setup refreshed.
