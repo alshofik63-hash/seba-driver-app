@@ -258,6 +258,15 @@ async function setStatus(id,status){
   if(!d){alert("অনুমোদিত ড্রাইভার অ্যাক্সেস নেই। আবার লগইন করুন।");init();return;}
   const {error}=await db.from("bookings").update({status}).eq("id",id).eq("driver_user_id",d.uid);
   if(error){alert("স্ট্যাটাস আপডেট হয়নি: "+error.message);return;}
+  // Keep the driver busy while any assigned booking is confirmed or in progress.
+  const {data:activeBookings,error:activeError}=await db.from("bookings").select("id").eq("driver_user_id",d.uid).in("status",["নিশ্চিত","চলমান"]);
+  if(!activeError){
+    const availability=activeBookings&&activeBookings.length?"busy":"free";
+    const {error:availabilityError}=await db.from("driver_applications").update({availability_status:availability}).eq("driver_user_id",d.uid);
+    if(availabilityError)console.warn("ড্রাইভার availability আপডেট হয়নি:",availabilityError.message);
+  }else{
+    console.warn("সক্রিয় বুকিং যাচাই হয়নি:",activeError.message);
+  }
   await renderBookings(d);
   if(["নিশ্চিত","চলমান"].includes(status)){
     const startButton=[...document.querySelectorAll("[data-track-start]")].find(x=>x.dataset.trackStart===String(id));
@@ -325,7 +334,7 @@ $("tabDashboard").addEventListener("click",()=>showView("dashboard"));
 $("tabApply").addEventListener("click",()=>showView("apply"));
 const trackingToken=new URLSearchParams(location.search).get("track");
 if(trackingToken)showCustomerTracker(trackingToken);else init();
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
 </script>
 </body>
 </html>
