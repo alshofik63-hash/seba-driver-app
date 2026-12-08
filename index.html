@@ -265,6 +265,9 @@ async function setStatus(id,status){
   if(["নিশ্চিত","চলমান"].includes(status)){
     const startButton=[...document.querySelectorAll("[data-track-start]")].find(x=>x.dataset.trackStart===String(id));
     if(startButton)await startDriverTracking(id,startButton);
+  }else if(["সম্পন্ন","বাতিল"].includes(status)){
+    const stopButton=[...document.querySelectorAll("[data-track-stop]")].find(x=>x.dataset.trackStop===String(id));
+    if(stopButton)await stopDriverTracking(id,stopButton);
   }
 }
 
