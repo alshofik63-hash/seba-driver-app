@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "সেবা ড্রাইভার",
+  "short_name": "সেবা ড্রাইভার",
+  "description": "আপনার হাতের মুঠোয় সেবা",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#050b1a",
+  "theme_color": "#050b1a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icons/seba.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
