@@ -1,0 +1,8 @@
+{
+  "appId": "com.seba.driver",
+  "appName": "সেবা ড্রাইভার",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
