@@ -258,9 +258,6 @@ async function setStatus(id,status){
   if(!d){alert("অনুমোদিত ড্রাইভার অ্যাক্সেস নেই। আবার লগইন করুন।");init();return;}
   const {error}=await db.from("bookings").update({status}).eq("id",id).eq("driver_user_id",d.uid);
   if(error){alert("স্ট্যাটাস আপডেট হয়নি: "+error.message);return;}
-  const availability=["নিশ্চিত","চলমান"].includes(status)?"busy":"free";
-  const {error:availabilityError}=await db.from("driver_applications").update({availability_status:availability}).eq("driver_user_id",d.uid);
-  if(availabilityError)console.warn("ড্রাইভার availability আপডেট হয়নি:",availabilityError.message);
   await renderBookings(d);
   if(["নিশ্চিত","চলমান"].includes(status)){
     const startButton=[...document.querySelectorAll("[data-track-start]")].find(x=>x.dataset.trackStart===String(id));
