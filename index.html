@@ -119,7 +119,7 @@ async function getApprovedDriver(){
   if(!db)return null;
   const {data:{session}}=await db.auth.getSession();
   if(!session)return null;
-  const {data,error}=await db.from("driver_applications").select("id,full_name").eq("driver_user_id",session.user.id).eq("status","approved").eq("payment_status","paid").maybeSingle();
+  const {data,error}=await db.from("driver_applications").select("id,full_name").eq("driver_user_id",session.user.id).eq("status","approved").maybeSingle();
   if(error||!data)return null;
   return {...data,uid:session.user.id};
 }
