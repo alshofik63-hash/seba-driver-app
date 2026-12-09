@@ -53,6 +53,12 @@ nav button{border:0;background:none;color:var(--muted);font:inherit;font-size:12
     <label>ইমেইল</label><input id="driverEmail" type="email" autocomplete="username" placeholder="আপনার ইমেইল">
     <label>পাসওয়ার্ড</label><input id="driverPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড">
     <button class="primary" id="loginBtn">লগইন করুন</button>
+    <button class="sec" type="button" id="forgotPasswordBtn">পাসওয়ার্ড ভুলে গেছেন?</button>
+    <div id="resetPasswordBox" class="hidden">
+      <label>নতুন পাসওয়ার্ড</label>
+      <input id="newDriverPassword" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর">
+      <button class="primary" type="button" id="saveNewPasswordBtn">নতুন পাসওয়ার্ড সংরক্ষণ</button>
+    </div>
     <p id="driverLoginMessage" class="hint" role="status"></p>
     <p class="hint">অ্যাডমিন আবেদন অনুমোদন করলে আপনি এখানে লগইন করতে পারবেন। আবেদন না করে থাকলে নিচের “আবেদন” ট্যাবে যান।</p>
   </div>
@@ -143,6 +149,33 @@ async function driverLogin(){
   if(!d){await db.auth.signOut();msg.textContent="এই অ্যাকাউন্ট অনুমোদিত ড্রাইভার নয়। অ্যাডমিনের অনুমোদনের জন্য অপেক্ষা করুন।";return;}
   $("driverPassword").value="";msg.textContent="";init();
 }
+async function requestDriverPasswordReset(){
+  const msg=$("driverLoginMessage");
+  const email=$("driverEmail").value.trim();
+  if(!db){msg.textContent="Supabase সংযোগ নেই।";return;}
+  if(!email){msg.textContent="আগে আপনার নিবন্ধিত ইমেইল লিখুন।";$("driverEmail").focus();return;}
+  msg.textContent="রিসেট লিংক পাঠানো হচ্ছে...";
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+  msg.textContent=error?"রিসেট ইমেইল পাঠানো যায়নি: "+error.message:"পাসওয়ার্ড রিসেটের লিংক আপনার ইমেইলে পাঠানো হয়েছে। ইমেইলের Inbox/Spam দেখুন।";
+}
+async function saveDriverNewPassword(){
+  const msg=$("driverLoginMessage"),password=$("newDriverPassword").value;
+  if(password.length<6){msg.textContent="নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।";return;}
+  const {error}=await db.auth.updateUser({password});
+  if(error){msg.textContent="পাসওয়ার্ড পরিবর্তন হয়নি: "+error.message;return;}
+  $("newDriverPassword").value="";
+  $("resetPasswordBox").classList.add("hidden");
+  msg.textContent="পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।";
+  await db.auth.signOut();
+}
+db?.auth.onAuthStateChange((event)=>{
+  if(event==="PASSWORD_RECOVERY"){
+    $("resetPasswordBox").classList.remove("hidden");
+    $("driverLoginMessage").textContent="নতুন পাসওয়ার্ড দিন।";
+    $("newDriverPassword").focus();
+  }
+});
 async function driverLogout(){if(db)await db.auth.signOut();$("driverBookings").innerHTML="";$("driverLoginMessage").textContent="লগআউট হয়েছে।";init();}
 
 async function renderBookings(d){
@@ -326,6 +359,8 @@ async function submitApplication(){
 function toggleApplicant(){$("applicantFields").classList.toggle("hidden",$("applicantType").value!=="on_behalf");}
 
 $("loginBtn").addEventListener("click",driverLogin);
+$("forgotPasswordBtn").addEventListener("click",requestDriverPasswordReset);
+$("saveNewPasswordBtn").addEventListener("click",saveDriverNewPassword);
 $("logoutBtn").addEventListener("click",driverLogout);
 $("refreshBtn").addEventListener("click",init);
 $("driverApplyButton").addEventListener("click",submitApplication);
